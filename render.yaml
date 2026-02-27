@@ -7,3 +7,5 @@ services:
     envVars:
       - key: PORT
         value: 10000
+      - key: GITHUB_TOKEN
+        sync: false  # ใส่ค่าใน Render Dashboard (ห้ามเก็บใน code)

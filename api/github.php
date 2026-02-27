@@ -26,9 +26,27 @@ if (!preg_match('/^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?$/', $username)) {
 $startTime = microtime(true);
 
 // ========================================
+// GitHub Token (เพิ่ม rate limit จาก 60 → 5,000 req/hr)
+// ตั้งค่าผ่าน Environment Variable: GITHUB_TOKEN
+// ========================================
+$githubToken = getenv('GITHUB_TOKEN') ?: '';
+
+// ========================================
 // 1) ดึงข้อมูลจาก GitHub API
 // ========================================
 function githubAPI($endpoint) {
+    global $githubToken;
+    
+    $headers = [
+        'Accept: application/vnd.github.v3+json',
+        'X-GitHub-Api-Version: 2022-11-28',
+    ];
+    
+    // ถ้ามี Token → ใส่ Authorization header (5,000 req/hr แทน 60)
+    if (!empty($githubToken)) {
+        $headers[] = 'Authorization: Bearer ' . $githubToken;
+    }
+    
     $ch = curl_init();
     curl_setopt_array($ch, [
         CURLOPT_URL => "https://api.github.com" . $endpoint,
@@ -36,13 +54,11 @@ function githubAPI($endpoint) {
         CURLOPT_TIMEOUT => 15,
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_USERAGENT => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        CURLOPT_HTTPHEADER => [
-            'Accept: application/vnd.github.v3+json',
-            'X-GitHub-Api-Version: 2022-11-28',
-        ],
+        CURLOPT_HTTPHEADER => $headers,
     ]);
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $remaining = curl_getinfo($ch, CURLINFO_HEADER_SIZE); // for debug
     curl_close($ch);
     return ['data' => json_decode($response, true), 'code' => $httpCode];
 }
