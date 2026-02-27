@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Scraper — ตัวอย่างบริการดึงข้อมูลเว็บไซต์</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- Background -->
+    <div class="bg">
+        <div class="bg-glow bg-glow-1"></div>
+        <div class="bg-glow bg-glow-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fab fa-github"></i></div>
+                <div>
+                    <h1>GitHub Profile Scraper</h1>
+                    <p>ดึงข้อมูลโปรไฟล์ GitHub อัตโนมัติ</p>
+                </div>
+            </a>
+            <div class="header-right">
+                <span class="badge-demo"><i class="fas fa-flask"></i> ตัวอย่างบริการ</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge"><i class="fas fa-bolt"></i> Web Scraping Service</div>
+            <h2>ดึงข้อมูล <span class="gradient-text">GitHub Profile</span><br>ได้ครบในคลิกเดียว</h2>
+            <p class="hero-desc">ใส่ Username แล้วระบบจะดึงข้อมูลโปรไฟล์ รูปภาพ สถิติ และ Repository ทั้งหมดให้อัตโนมัติ<br>พร้อม Export เป็น JSON หรือ CSV ได้ทันที</p>
+        </div>
+    </section>
+
+    <!-- Search Box -->
+    <section class="search-section">
+        <div class="container">
+            <form id="searchForm" class="search-card">
+                <div class="search-input-wrap">
+                    <span class="search-prefix">github.com/</span>
+                    <input 
+                        type="text" 
+                        id="usernameInput" 
+                        placeholder="ใส่ username เช่น torvalds"
+                        autocomplete="off"
+                        spellcheck="false"
+                        maxlength="39"
+                    >
+                    <button type="submit" id="searchBtn" class="btn-search">
+                        <span class="btn-text"><i class="fas fa-search"></i> ดึงข้อมูล</span>
+                        <span class="btn-loading"><i class="fas fa-circle-notch fa-spin"></i> กำลังดึง...</span>
+                    </button>
+                </div>
+                <div class="search-examples">
+                    <span>ลองเลย:</span>
+                    <button type="button" class="ex-btn" data-user="torvalds">torvalds</button>
+                    <button type="button" class="ex-btn" data-user="yyx990803">yyx990803</button>
+                    <button type="button" class="ex-btn" data-user="gaearon">gaearon</button>
+                    <button type="button" class="ex-btn" data-user="sindresorhus">sindresorhus</button>
+                    <button type="button" class="ex-btn" data-user="ThePrimeagen">ThePrimeagen</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <section id="skeleton" class="container hidden">
+        <div class="skeleton-profile">
+            <div class="sk sk-avatar"></div>
+            <div class="sk-info">
+                <div class="sk sk-line" style="width:200px;height:24px"></div>
+                <div class="sk sk-line" style="width:140px;height:16px"></div>
+                <div class="sk sk-line" style="width:300px;height:14px"></div>
+            </div>
+        </div>
+        <div class="skeleton-stats">
+            <div class="sk sk-box"></div>
+            <div class="sk sk-box"></div>
+            <div class="sk sk-box"></div>
+            <div class="sk sk-box"></div>
+        </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="container hidden">
+        
+        <!-- Profile Card -->
+        <div class="profile-card" id="profileCard">
+            <div class="profile-top">
+                <img id="avatar" src="" alt="" class="profile-avatar">
+                <div class="profile-info">
+                    <h2 id="profileName"></h2>
+                    <a id="profileUsername" href="" target="_blank" class="profile-handle"></a>
+                    <p id="profileBio" class="profile-bio"></p>
+                    <div id="profileMeta" class="profile-meta"></div>
+                </div>
+                <div class="profile-actions">
+                    <a id="profileLink" href="" target="_blank" class="btn-outline">
+                        <i class="fab fa-github"></i> เปิด GitHub
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Tabs -->
+        <div class="tabs-card">
+            <div class="tabs-nav">
+                <button class="tab-btn active" data-tab="repos"><i class="fas fa-book"></i> Repositories</button>
+                <button class="tab-btn" data-tab="langs"><i class="fas fa-code"></i> Languages</button>
+                <button class="tab-btn" data-tab="raw"><i class="fas fa-file-code"></i> Raw Data</button>
+            </div>
+
+            <div class="tabs-actions">
+                <button id="exportJson" class="btn-sm"><i class="fas fa-download"></i> JSON</button>
+                <button id="exportCsv" class="btn-sm"><i class="fas fa-file-csv"></i> CSV</button>
+                <button id="copyData" class="btn-sm"><i class="fas fa-copy"></i> คัดลอก</button>
+            </div>
+
+            <!-- Repos Tab -->
+            <div class="tab-panel active" id="panel-repos">
+                <div id="reposList"></div>
+            </div>
+
+            <!-- Languages Tab -->
+            <div class="tab-panel" id="panel-langs">
+                <div id="langsContent"></div>
+            </div>
+
+            <!-- Raw Tab -->
+            <div class="tab-panel" id="panel-raw">
+                <pre id="rawJson"></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Error -->
+    <section id="errorBox" class="container hidden">
+        <div class="error-card">
+            <div class="error-icon"><i class="fas fa-user-slash"></i></div>
+            <h3 id="errorTitle">ไม่พบผู้ใช้</h3>
+            <p id="errorMsg"></p>
+            <button onclick="document.getElementById('usernameInput').focus()" class="btn-outline">
+                <i class="fas fa-redo"></i> ลองใหม่
+            </button>
+        </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-card">
+                <div class="cta-content">
+                    <h3><i class="fas fa-rocket"></i> สนใจให้ดึงข้อมูลจากเว็บอื่น?</h3>
+                    <p>รับดึงข้อมูลจากทุกเว็บไซต์ — สินค้า e-commerce, รีวิว, ราคา, รายชื่อ, ข่าวสาร และอื่นๆ<br>ส่ง Export เป็น JSON, CSV, Excel ได้ตามต้องการ</p>
+                </div>
+                <a href="https://fastwork.co/user/sennyexe?source=web_marketplace_profile-menu_profile" target="_blank" class="btn-cta">
+                    <i class="fas fa-paper-plane"></i> ติดต่อจ้างงานบน Fastwork
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>Web Scraping Service — ตัวอย่างสาธิตการดึงข้อมูล</p>
+            <div class="footer-tech">
+                <span><i class="fab fa-php"></i> PHP</span>
+                <span><i class="fab fa-js"></i> JavaScript</span>
+                <span><i class="fab fa-github"></i> GitHub API</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMsg"></span>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
